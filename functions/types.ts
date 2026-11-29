@@ -13,6 +13,12 @@ export interface GameMeta {
   upperRankType: string
 }
 
+export interface ServerGameMeta {
+  queryKey: string
+  endpoint: string
+  endpointOverrides?: { [gachaType: string]: string }
+}
+
 export const GachaLogResponseItem = z.object({
   id: z.string(),
   name: z.string(),

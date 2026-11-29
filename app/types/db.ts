@@ -1,5 +1,6 @@
 import type { GameType } from "~~/functions/constants.js"
 import type { GachaLogResponseItem } from "~~/functions/types.js"
+import type { GachaLogResponseItemWithQueryGachaType } from "~/types/gacha-log-response-item-with-query-gacha-type.js"
 
 export interface GachaLogEntry {
   id: number
@@ -15,7 +16,7 @@ export interface GachaLogEntry {
   lang: string
 }
 
-export const toGachaLogEntry = (from: GachaLogResponseItem, game: GameType): Omit<GachaLogEntry, "id"> => ({
+export const toGachaLogEntry = (from: GachaLogResponseItemWithQueryGachaType, game: GameType): Omit<GachaLogEntry, "id"> => ({
   remoteId: from.id,
   name: from.name,
   rankType: from.rank_type,

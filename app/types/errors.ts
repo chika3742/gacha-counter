@@ -1,12 +1,12 @@
-import type { FetchStatus } from "~~/functions/types.js"
+import type { FetchGachaLogResponse } from "~~/functions/api/fetch-gacha-log-v2.js"
 
 export class GachaFetchApiError extends Error {
-  constructor(public readonly errorResponse: FetchStatus["error"] & {}) {
+  constructor(public readonly errorResponse: FetchGachaLogResponse & { success: false }) {
     super()
   }
 
   get messageI18nKey() {
-    switch (this.errorResponse.type) {
+    switch (this.errorResponse.errorType) {
       case "remote-api-error":
         switch (this.errorResponse.retcode) {
           case -101:
@@ -20,8 +20,6 @@ export class GachaFetchApiError extends Error {
           default:
             return "errors.unknown"
         }
-      case "uid-mismatch":
-        return "errors.uidMismatch"
       case "unknown":
         return "errors.unknown"
     }
@@ -29,7 +27,7 @@ export class GachaFetchApiError extends Error {
 }
 
 export class GachaFetchClientError extends Error {
-  constructor(public readonly messageI18nKey: string, cause: Error) {
+  constructor(public readonly messageI18nKey: string, cause?: unknown) {
     super(messageI18nKey, { cause })
   }
 }
