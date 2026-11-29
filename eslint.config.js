@@ -57,4 +57,6 @@ const commonRules = {
   "@typescript-eslint/unified-signatures": "off", // for emits in vue components
 }
 
-export default withNuxt().overrideRules(commonRules)
+export default withNuxt({
+  ignores: ["./worker-configuration.d.ts"],
+}).overrideRules(commonRules)
