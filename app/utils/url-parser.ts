@@ -1,4 +1,5 @@
 import type { GameType } from "~~/functions/constants.js"
+import type { ParsedUrl } from "~/types/parsed-url.js"
 
 const gsOrigin = "https://gs.hoyoverse.com"
 
@@ -8,7 +9,7 @@ const urlOrigins: Record<GameType, string[]> = {
   zzz: ["https://public-operation-nap-sg.hoyoverse.com", gsOrigin],
 }
 
-export const parseKeyUrl = (url: string, game: GameType) => {
+export const parseKeyUrl = (url: string, game: GameType): ParsedUrl => {
   const parsedUrl = new URL(url)
   const params = parsedUrl.searchParams
 

@@ -240,6 +240,7 @@ pity:
 errors:
   invalidUrl: Invalid URL format. Please check again.
   invalidResponse: Received an invalid response from the server. Please try again later.
+  server: A server error occurred. Please try again later.
   network: A network error occurred. Please try again later.
   authKeyTimeout: The URL has expired. Please obtain a new one.
   invalidAuthKey: Invalid URL. Please obtain a new one.

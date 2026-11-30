@@ -1,4 +1,4 @@
-import type { GachaTypeMeta, GameMeta } from "./types.js"
+import type { GachaTypeMeta, GameMeta, ServerGameMeta } from "./types.js"
 
 export const requestSchemaVersion = 3
 
@@ -69,6 +69,25 @@ export const gachaTypeRecord: Record<GameType, GachaTypeMeta[]> = {
       apiEndpoint: zzzEp,
     },
   ],
+}
+
+export const serverGameMeta: Record<GameType, ServerGameMeta> = {
+  genshin: {
+    queryKey: "gacha_type",
+    endpoint: genshinEp,
+  },
+  hsr: {
+    queryKey: "gacha_type",
+    endpoint: hsrEp,
+    endpointOverrides: {
+      21: hsrLdEp,
+      22: hsrLdEp,
+    },
+  },
+  zzz: {
+    queryKey: "real_gacha_type",
+    endpoint: zzzEp,
+  },
 }
 
 export const gameMetaRecord: Record<GameType, GameMeta> = {

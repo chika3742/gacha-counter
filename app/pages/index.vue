@@ -3,7 +3,7 @@ import iconGenshin from "~/assets/img/icon_genshin.png"
 import iconHsr from "~/assets/img/icon_hsr.png"
 import iconZzz from "~/assets/img/icon_zzz.png"
 import { GachaFetchApiError, GachaFetchClientError } from "~/types/errors.js"
-import { type GameType, requestSchemaVersion } from "~~/functions/constants.js"
+import type { GameType } from "~~/functions/constants.js"
 import { clearByGameFromDb, db, getLastLog, getLatestIdsFromDb } from "~/dexie/db.js"
 import { useObservable } from "@vueuse/rxjs"
 import Dexie, { liveQuery } from "dexie"
@@ -15,6 +15,7 @@ import { continueParsingHsrFormat, readAndValidateHistory } from "~/utils/histor
 import { HistoryImportError } from "~/utils/history-import/history-import-error"
 import type HistoryImportDialog from "~/components/HistoryImportDialog.vue"
 import type HistoryImportUidPromptDialog from "~/components/HistoryImportUidPromptDialog.vue"
+import type { ParsedUrl } from "~/types/parsed-url.js"
 
 const snackbar = useSnackbar()
 const dialog = useDialog()
@@ -70,7 +71,7 @@ onMounted(() => {
 })
 
 const progressText = computed(() => {
-  if (!progress.status || progress.status !== "processing") {
+  if (!progress.inProgress) {
     return null
   }
 
@@ -99,7 +100,7 @@ const history = computed(() => {
 })
 
 const getHistory = async () => {
-  let authkey: string, region: string, gameBiz: string, lang: string
+  let parsedUrl: ParsedUrl
   try {
     const urlRegex = /(https:\/\/\S+)/g
     const detectedUrl = urlRegex.exec(url.value)?.[1]
@@ -107,7 +108,7 @@ const getHistory = async () => {
       urlError.value = i18n.t("errors.invalidUrl")
       return
     }
-    ({ authkey, region, gameBiz, lang } = parseKeyUrl(detectedUrl, config.game))
+    parsedUrl = parseKeyUrl(detectedUrl, config.game)
   } catch (e) {
     console.warn(e)
     urlError.value = i18n.t("errors.invalidUrl")
@@ -117,26 +118,22 @@ const getHistory = async () => {
 
   try {
     const lastLog = await getLastLog(config.game)
-
-    await progress.fetch({
-      requestSchemaVersion,
-      authkey,
-      region,
-      gameBiz,
-      lang: lastLog?.lang ?? lang,
-      game: config.game,
-      latestIds: await getLatestIdsFromDb(config.game),
-      untilLatestRare: !fetchAllHistory.value,
-      uid: lastLog?.uid ?? null,
-    })
+    const fetchedCount = await progress.fetch(
+      config.game,
+      parsedUrl,
+      !fetchAllHistory.value,
+      lastLog?.uid ?? null,
+      lastLog?.lang ?? parsedUrl.lang,
+      await getLatestIdsFromDb(config.game),
+    )
 
     config.urlRecord = {
       ...config.urlRecord,
       [config.game]: url.value,
     }
 
-    if (progress.result && progress.fetchedCount) {
-      snackbar.show(i18n.t("historyFetched", { count: progress.fetchedCount }))
+    if (fetchedCount > 0) {
+      snackbar.show(i18n.t("historyFetched", { count: fetchedCount }))
     } else {
       snackbar.show(i18n.t("noNewHistory"))
     }
