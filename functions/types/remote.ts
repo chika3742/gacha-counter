@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-const RemoteGachaLogResponseItem = z.looseObject({
+export const RemoteGachaLogResponseItem = z.looseObject({
   item_type: z.string(),
   uid: z.string(),
   time: z.string(),

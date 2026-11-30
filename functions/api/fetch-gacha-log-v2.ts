@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { gameTypes } from "../constants.js"
 import { getGachaLog } from "../utils/gacha-api-v2.js"
-import { RemoteGachaLogResponse } from "../types/remote.js"
+import { RemoteGachaLogResponseItem } from "../types/remote.js"
 import { RemoteApiError } from "../types/errors.js"
 
 const FetchGachaLogRequest = z.looseObject({
@@ -18,7 +18,7 @@ export type FetchGachaLogRequest = z.input<typeof FetchGachaLogRequest>
 export const FetchGachaLogResponse = z.union([
   z.object({
     success: z.literal(true),
-    list: z.array(RemoteGachaLogResponse.shape.data.shape.list.element),
+    list: z.array(RemoteGachaLogResponseItem),
   }),
   z.object({
     success: z.literal(false),

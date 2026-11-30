@@ -39,7 +39,7 @@ export class GachaLooper {
         this.gameMeta.respectLang ? this.lang : "en",
         this.gameMeta.queryKey,
       )
-      if (response.data!.list.length > 0 && this.uid && response.data!.list[0].uid !== this.uid) {
+      if (response.data!.list.length > 0 && this.uid && response.data!.list[0]!.uid !== this.uid) {
         throw new UidMismatchError()
       }
       const newItems = takeWhile(response.data!.list, item => item.id !== latestId)
@@ -63,7 +63,7 @@ export class GachaLooper {
       if (newItems.length < GachaApi.itemsPerPage) {
         break
       }
-      _endId = newItems.slice(-1)[0].id
+      _endId = newItems.slice(-1)[0]!.id
       await sleep(800)
     }
   }

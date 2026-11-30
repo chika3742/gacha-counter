@@ -1,5 +1,6 @@
 import type { GameType } from "../constants.js"
 import { serverGameMeta } from "../constants.js"
+import type { RemoteGachaLogResponseItem } from "../types/remote.js"
 import { RemoteGachaLogResponse } from "../types/remote.js"
 import { RemoteApiError } from "../types/errors.js"
 
@@ -24,7 +25,7 @@ export interface GetGachaLogOptions {
   region: string
 }
 
-export const getGachaLog = async ({ game, queryGachaType, endId, lang, game_biz, authkey, region }: GetGachaLogOptions): Promise<RemoteGachaLogResponse["data"]["list"]> => {
+export const getGachaLog = async ({ game, queryGachaType, endId, lang, game_biz, authkey, region }: GetGachaLogOptions): Promise<RemoteGachaLogResponseItem[]> => {
   const gameMeta = serverGameMeta[game]
   const params = {
     authkey_ver: "1",
@@ -48,7 +49,7 @@ export const getGachaLog = async ({ game, queryGachaType, endId, lang, game_biz,
     throw new Error(`Request failed with status ${result.status} ${result.statusText}`)
   }
   const parsedResult = RemoteGachaLogResponse.parse(await result.json())
-  if (parsedResult.retcode !== 0) {
+  if (parsedResult.retcode !== 0 || !parsedResult.data) {
     throw new RemoteApiError(parsedResult)
   }
   return parsedResult.data.list
