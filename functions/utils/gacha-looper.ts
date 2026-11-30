@@ -11,7 +11,7 @@ export class GachaLooper {
     public readonly gameMeta: GameMeta,
     public readonly untilLatestRare: boolean,
     public readonly uid: string | null,
-    public readonly lang: string | null,
+    public readonly lang: string,
   ) {
     this.totalGachaTypes = gachaTypes.length
   }
@@ -39,10 +39,10 @@ export class GachaLooper {
         this.gameMeta.respectLang ? this.lang : "en",
         this.gameMeta.queryKey,
       )
-      if (response.data.list.length > 0 && this.uid && response.data.list[0].uid !== this.uid) {
+      if (response.data!.list.length > 0 && this.uid && response.data!.list[0].uid !== this.uid) {
         throw new UidMismatchError()
       }
-      const newItems = takeWhile(response.data.list, item => item.id !== latestId)
+      const newItems = takeWhile(response.data!.list, item => item.id !== latestId)
         .map(item => ({
           ...item,
           queryGachaType: type.id,
