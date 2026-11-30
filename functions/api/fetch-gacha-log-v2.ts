@@ -65,7 +65,7 @@ export const onRequest: PagesFunction = async (context) => {
         success: false,
         errorType: "remote-api-error",
         retcode: e.response.retcode,
-      } satisfies FetchGachaLogResponse, { status: 500 })
+      } satisfies FetchGachaLogResponse)
     } else {
       return Response.json({
         success: false,

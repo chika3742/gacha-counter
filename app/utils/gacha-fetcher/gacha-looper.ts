@@ -6,8 +6,8 @@ import { FetchGachaLogResponse, type FetchGachaLogRequest } from "~~/functions/a
 import { GachaFetchApiError, GachaFetchClientError } from "~/types/errors.js"
 import { GachaApi } from "~~/functions/utils/gacha-api.js"
 import type { GachaLogResponseItemWithQueryGachaType } from "~/types/gacha-log-response-item-with-query-gacha-type.js"
-
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+import { sleep } from "~/utils/gacha-fetcher/sleep.js"
+import { retryOnTooManyRequests } from "~/utils/gacha-fetcher/retry-on-too-many-requests.js"
 
 export class GachaLooper {
   constructor(
@@ -47,12 +47,30 @@ export class GachaLooper {
         end_id: currentEndId,
         region: this.urlInfo.region,
       } satisfies FetchGachaLogRequest)
-      const response = await fetch(`/api/fetch-gacha-log-v2?${query.toString()}`)
+      let response: Response
+      try {
+        response = await retryOnTooManyRequests(() => fetch(`/api/fetch-gacha-log-v2?${query.toString()}`))
+      } catch (e) {
+        console.error(e)
+        throw new GachaFetchClientError("errors.network")
+      }
+
+      if (!response.ok) {
+        switch (response.status) {
+          case 429:
+            throw new GachaFetchClientError("errors.tooManyRequests")
+          case 500:
+            throw new GachaFetchClientError("errors.server")
+          default:
+            throw new GachaFetchClientError("errors.unknown")
+        }
+      }
       let data: FetchGachaLogResponse
       try {
         data = FetchGachaLogResponse.parse(await response.json())
       } catch (e) {
-        throw new GachaFetchClientError(response.ok ? "errors.invalidResponse" : "errors.network", e)
+        console.error(e)
+        throw new GachaFetchClientError("errors.invalidResponse")
       }
 
       if (!data.success) {
