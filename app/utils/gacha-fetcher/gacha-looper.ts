@@ -2,12 +2,12 @@ import { takeWhile } from "es-toolkit"
 import type { ParsedUrl } from "~/types/parsed-url.js"
 import type { ClientGameMeta } from "~/types/client-game-meta.js"
 import type { GameType } from "~~/functions/constants.js"
-import { FetchGachaLogResponse, type FetchGachaLogRequest } from "~~/functions/api/fetch-gacha-log-v2.js"
-import { GachaFetchApiError, GachaFetchClientError } from "~/types/errors.js"
+import type { FetchGachaLogRequest } from "~~/functions/api/fetch-gacha-log-v2.js"
+import { GachaFetchClientError } from "~/types/errors.js"
 import { GachaApi } from "~~/functions/utils/gacha-api.js"
 import type { GachaLogResponseItemWithQueryGachaType } from "~/types/gacha-log-response-item-with-query-gacha-type.js"
 import { sleep } from "~/utils/gacha-fetcher/sleep.js"
-import { retryOnTooManyRequests } from "~/utils/gacha-fetcher/retry-on-too-many-requests.js"
+import { handleFetch } from "~/utils/gacha-fetcher/handle-fetch.js"
 
 export class GachaLooper {
   constructor(
@@ -47,40 +47,12 @@ export class GachaLooper {
         end_id: currentEndId,
         region: this.urlInfo.region,
       } satisfies FetchGachaLogRequest)
-      let response: Response
-      try {
-        response = await retryOnTooManyRequests(() => fetch(`/api/fetch-gacha-log-v2?${query.toString()}`))
-      } catch (e) {
-        console.error(e)
-        throw new GachaFetchClientError("errors.network")
-      }
+      const response = await handleFetch(() => fetch(`/api/fetch-gacha-log-v2?${query.toString()}`))
 
-      if (!response.ok) {
-        switch (response.status) {
-          case 429:
-            throw new GachaFetchClientError("errors.tooManyRequests")
-          case 500:
-            throw new GachaFetchClientError("errors.server")
-          default:
-            throw new GachaFetchClientError("errors.unknown")
-        }
-      }
-      let data: FetchGachaLogResponse
-      try {
-        data = FetchGachaLogResponse.parse(await response.json())
-      } catch (e) {
-        console.error(e)
-        throw new GachaFetchClientError("errors.invalidResponse")
-      }
-
-      if (!data.success) {
-        throw new GachaFetchApiError(data)
-      }
-
-      if (this.uid && data.list[0] && data.list[0].uid !== this.uid) {
+      if (this.uid && response.list[0] && response.list[0].uid !== this.uid) {
         throw new GachaFetchClientError("errors.uidMismatch")
       }
-      const newItems = takeWhile(data.list, item => item.id !== latestId)
+      const newItems = takeWhile(response.list, item => item.id !== latestId)
         .map(item => ({
           ...item,
           queryGachaType: type,
